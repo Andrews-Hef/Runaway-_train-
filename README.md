@@ -2,7 +2,7 @@
 
 Jeu en pixel art pour **Android et PC** : survie et gestion à bord d'un train qui traverse un monde ravagé par une peste qui transforme les gens en membres d'une ruche.
 
-Tu es la nouvelle recrue. À chaque arrêt, tu as une à deux minutes pour fouiller la zone, remplir l'ordre du capitaine et remonter à bord avant le départ, sans trop t'exposer à l'infection. Entre deux arrêts, tu gères le train : stock, équipage, voitures, énergie de la locomotive. Au fil du mérite, tu montes en grade et prends les décisions du capitaine.
+Tu es la nouvelle recrue. À chaque arrêt, tu as une à deux minutes pour fouiller la zone, remplir l'ordre du capitaine et remonter à bord avant le départ, sans trop t'exposer à l'infection. Entre deux arrêts, tu gères le train : stock, équipage, voitures, énergie de la locomotive. Au fil du mérite, tu montes en grade et prends les décisions du capitaine. Le but : atteindre le terminus de Port-Clair, au bout de la ligne (arrêt n°30).
 
 > Version de test : les graphismes sont provisoires. Les musiques et bruitages sont des sons libres (voir [Crédits](assets/audio/CREDITS.md)).
 
@@ -20,12 +20,14 @@ Tu es la nouvelle recrue. À chaque arrêt, tu as une à deux minutes pour fouil
 
 Une nouvelle version s'installe par-dessus l'ancienne et garde la sauvegarde.
 
+Un bug ? Pause → **Signaler un problème** : le rapport est copié, colle-le dans un message.
+
 ### Contrôles
 
 | Action | Clavier | Manette | Tactile |
 |---|---|---|---|
 | Se déplacer | ZQSD en AZERTY (WASD en QWERTY) ou flèches | Stick gauche, croix directionnelle | Joystick : toucher la moitié gauche de l'écran |
-| Agir (maintenir) : récolter, monter à bord | E | A (Xbox) / Croix (PlayStation) | Bouton « Agir » |
+| Agir (maintenir, ou un appui avec « Appui simple » dans Options) : récolter, monter à bord | E | A (Xbox) / Croix (PlayStation) | Bouton « Agir » |
 | Frapper | Espace ou clic gauche | X (Xbox) / Carré (PlayStation) | Bouton « Coup » |
 | Inventaire | I ou Tab | Y (Xbox) / Triangle (PlayStation) | Bouton « Sac », en haut à droite |
 | Pause, retour | Échap | Start (pause), B (retour) | Bouton « II », en haut à droite, ou bouton retour du téléphone |

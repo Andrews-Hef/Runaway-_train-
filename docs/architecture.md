@@ -29,7 +29,13 @@ Comment le code est rangé, les principes qui le tiennent, et comment ajouter du
 | `ZoneProfile` | `core/zone_profile.gd` | Type d'arrêt : biome, spécialité, fourchettes d'objets, d'infection, de sol piégeux, de durée (`data/zones/*.tres`) |
 | `BiomeData` | `core/biome_data.gd` | Biome d'une région : sol, lumière, météo, règle, décors propres (`data/biomes/*.tres`) |
 | `BiomeRules` | `levels/stop_zone/biome_rules.gd` | Règle du biome pendant un arrêt : eau, froid, glace, flaques toxiques, alarmes |
-| `EventData` | `core/event_data.gd` | Événement d'arrêt (`data/events/*.tres`) : chance par biome, déroulé, effets ; tiré pour chaque voie de l'aiguillage |
+| `EventData` | `core/event_data.gd` | Événement d'arrêt (`data/events/*.tres`) : chance par biome, déroulé, effets ; tiré pour chaque voie de l'aiguillage. Sa sorte vient de ses champs : danger météo (`exposure_rate`), attaque du train (`horde_mix`), aubaine (`extra_caches`) |
+| `Records` | `core/records.gd` | Records d'une partie à l'autre (`user://records.cfg`) : arrêt le plus loin, terminus atteints, voyage le plus court |
+| `PlaySettings` | `core/play_settings.gd` | Réglages de jeu (vibrations, appui simple), gardés avec les volumes |
+| `Haptics` | `core/haptics.gd` | Vibrations du téléphone ou de la manette, par sorte (coup, dégât, récolte, horde…) |
+| `Burst` | `entities/effects/burst.gd` | Gerbe de pixels d'une récolte ou d'un coup (se détruit seule) |
+| `ErrorLog` | `core/error_log.gd` | Logger du moteur : garde les 20 dernières erreurs pour le rapport (thread-safe) |
+| `BugReport` | `core/bug_report.gd` | Le rapport « Signaler un problème » (version, appareil, partie, erreurs), copié dans le presse-papiers |
 | `InfectedRain` | `levels/stop_zone/infected_rain.gd` | Déroulé de la pluie infectée : alerte, pluie, fin, exposition à découvert |
 | `CrewLife` | `core/crew_life.gd` | Vie de l'équipage pendant un trajet : travail, fatigue, infection, contagion, ruche, mort, confiance, départs |
 | `CrewRequests` | `core/crew_requests.gd` | Demandes personnelles de l'équipage (donner, éliminer, rapporter) et confiance gagnée |
@@ -54,7 +60,7 @@ Comment le code est rangé, les principes qui le tiennent, et comment ajouter du
 | `RefugeData` / `RefugeOffer` | `core/` | Une gare refuge et ses offres (échanges, recrues), en `.tres` dans `data/refuges/` |
 | `RefugeRules` | `core/refuge_rules.gd` | Règles des offres d'une gare, payées avec le stock (pur, testable) |
 | `Barter` | `core/barter.gd` | Le troc chez le marchand des gares : prix (valeur des ressources, gare où elles abondent ou manquent), étal du passage, échange, « Compléter » (pur, testable) |
-| `SaveStore` | `core/save_store.gd` | Sauvegardes JSON sur le disque (`user://saves/`), une par emplacement |
+| `SaveStore` | `core/save_store.gd` | Sauvegardes JSON sur le disque (`user://saves/`), une par emplacement. **Changer leur format** : monter `GameState.SAVE_VERSION` et ajouter l'étape dans `GameState.migrate_save()`, sinon une mise à jour effacerait la partie des joueurs |
 | `Campaign` | `levels/campaign.gd` | Le fil de la campagne : nouvelle partie, continuer, quand sauvegarder, où reprendre |
 | `HealthComponent` | `entities/combat/health_component.gd` | Points de vie (joueur et ennemis), invincibilité après un coup |
 | `Enemy` / `EnemyData` / `EnemyCatalog` | `entities/enemy/`, `core/` | Ennemi à états (errance, poursuite, élan, tir, prise, recul) réglé par un `.tres` de `data/enemies/` (faction + profil) |
@@ -90,6 +96,8 @@ Ouvrir `project.godot` dans Godot puis **F5**. Le jeu démarre sur l'écran titr
 
 **Ajouter un ordre du capitaine** : créer un `OrderData` dans `data/orders/` (texte avec `{n}`, type, cible, fourchette, mérite, premier arrêt) et l'ajouter à `ORDERS` dans `core/captain_orders.gd`. Il n'est tiré que s'il est faisable dans la zone.
 
+**Ajouter un événement d'arrêt** : créer un `EventData` dans `data/events/` et l'ajouter **à la fin** de `EVENTS` dans `core/game_state.gd` (les anciens sont tirés dans l'ordre : mêmes graines, mêmes parties). Remplir un seul groupe : danger météo (`exposure_rate`, `weather`, textes du danger), attaque (`horde_mix`, `horde_toast`, `announced = false`) ou aubaine (`extra_caches`, `arrival_toast`). Les tests vérifient qu'il est d'une seule sorte.
+
 **Ajouter une gare refuge** : créer un `RefugeData` dans `data/refuges/` (nom, texte, ressources qui y abondent et qui y manquent, échanges du comptoir, recrues), puis l'ajouter à `REFUGES` dans `core/game_state.gd`. Les gares se succèdent dans l'ordre de la liste, puis on recommence. Le rythme (une gare tous les 5 arrêts) est `REFUGE_EVERY`.
 
 **Ajouter un type d'arrêt** : dupliquer un fichier de `data/zones/`, choisir son biome, écrire sa spécialité, régler ses fourchettes (objets, nappes de sol piégeux, `extras` comme les fûts), puis l'ajouter à `ZONES` dans `core/game_state.gd`. Aucun autre code à toucher.
@@ -117,6 +125,7 @@ tools/       scripts hors Godot (ignorés par Godot via .gdignore)
 - **Figer le hasard** : `game/debug/fixed_seed` dans les Paramètres du projet (0 = aléatoire), ou `seed_override` / `zone_override` sur la scène `stop_zone`.
 - **Couper l'énergie et les pannes** : `game/debug/engine_trouble` à faux.
 - **Aller directement à une scène** : l'ouvrir dans l'éditeur et la lancer avec **F6**.
+- **Un testeur a un bug** : pause → « Signaler un problème » ; il te colle le rapport (dernières erreurs comprises). Sur PC, il est aussi dans `user://rapport.txt`.
 
 ### Tester les contrôles tactiles sur PC
 

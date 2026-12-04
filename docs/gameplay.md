@@ -22,6 +22,8 @@ Ce document décrit le jeu tel qu'il est dans le code aujourd'hui. Le design (vi
 - **Aiguillage** : avant chaque arrêt (sauf le premier et les gares), le levier de la cabine propose **2 voies**. Chacune montre son type d'arrêt, sa **spécialité** (ce qu'on y trouve), son danger et l'ordre du capitaine. Chaque région a 3 types d'arrêt (ex. en ville : Boulevard, Quartier résidentiel, Hôpital abandonné).
 - **Arrêt** : chaque zone est **générée au hasard** à partir de son type d'arrêt. Le premier arrêt est toujours une plaine.
 - **Retour à bord** : le butin et les recrues rejoignent le train et on repart vers l'arrêt suivant.
+- **Le but : le terminus de Port-Clair** (arrêt n°30, `GameState.TERMINUS_STOP`), à la place de la 6e gare refuge. Le trajet l'annonce, le levier y descend : **la partie est gagnée**. Écran de victoire : la gare de Port-Clair, le train à quai et le **bilan du voyage** (jours, arrêts fouillés, ennemis abattus, ressources rapportées, équipage arrivé, équipements fabriqués, trocs, grade). La partie finie n'est plus à reprendre (ses sauvegardes sont effacées), puis nouvelle partie ou écran titre.
+- **Records** (écran titre) : le plus loin qu'on soit allé, combien de fois on a atteint le terminus et le voyage le plus court. Ils restent d'une partie à l'autre (`user://records.cfg`).
 
 ## Le monde
 
@@ -32,8 +34,11 @@ Ce document décrit le jeu tel qu'il est dans le code aujourd'hui. Le design (vi
   - Zone industrielle : les **flaques toxiques** brûlent, sauf avec la combinaison étanche.
 - **Jour et nuit** : la partie commence le jour 1 à 6h. En zone, 1 seconde = 1 minute de jeu ; un trajet dure 3 h, une gare refuge 1 h (environ 5 arrêts par jour). La lumière suit l'heure (aube 5h-7h, crépuscule 19h-21h) et change pendant l'arrêt. **La nuit** (21h-5h) : monde sombre et bleuté, **lanterne** autour du joueur, train éclairé, plantes infectées qui luisent ; **les infectés voient plus loin et courent plus vite, les pilleurs somnolent** (ils voient moins loin) ; hordes 1,5 fois plus fréquentes. L'heure est dans le HUD (soleil ou lune), l'heure d'arrivée au trajet, à l'aiguillage et dans le train.
 - **Pluie infectée** (événement) : prévue sur la carte de sa voie à l'aiguillage (« Météo : pluie infectée annoncée »), surtout au marais, jamais en toundra ni avant l'arrêt n°3. En zone : le ciel se couvre, alerte 8 s avant, puis 30 à 45 s de pluie violette. **À découvert, l'infection monte** (moins avec masque et tenue) ; contre une maison, un immeuble, un abri, la charrette, un conteneur ou le train, on est **à l'abri**. La pluie fait sortir des infectés et **pousser des plantes infectées**.
+- **Brume de spores** (événement annoncé, « Brume de spores annoncée ») : à partir de l'arrêt n°5, surtout au marais. Comme la pluie mais plus douce et plus longue (50 à 70 s) : voile et flocons violets pâles, l'infection monte doucement à découvert, quelques plantes infectées poussent ensuite.
+- **Convoi abandonné** (événement annoncé, une **aubaine**) : dès l'arrêt n°2. Un convoi s'est arrêté là : **3 ou 4 caisses en plus** à fouiller (annoncées à l'arrivée). Le capitaine ne fuit pas cette voie.
 - **Horde** (surprise, jamais annoncée) : à partir de l'arrêt n°4, surtout en ville. Quelques secondes après l'arrivée, un groupe d'infectés sort du bas de la carte et **fonce sur le train** pour le frapper ; s'il te voit, il te poursuit, puis retourne au train. Plus grosse au fil des arrêts. Toute la horde éliminée : **+15 mérite**.
-- **Points d'intérêt** dans les zones : **village abandonné** (maisons en ruine, caisses à fouiller), **refuge** avec un survivant à **recruter**, **marchand ambulant** pour **échanger**, et petites rencontres (sac abandonné, armoire à forcer).
+- **Raid de pillards** (surprise) : à partir de l'arrêt n°6, surtout en zone industrielle et en ville. Comme une horde, mais des **pillards et des brutes** viennent dépouiller le train. Repoussé : +15 mérite.
+- **Points d'intérêt** dans les zones : **village abandonné** (maisons en ruine, caisses à fouiller), **refuge** avec un survivant à **recruter**, **marchand ambulant** pour **échanger**, et petites rencontres. **12 rencontres** en tout : survivants (mécanicien réfugié, éclaireur blessé, une famille sur la voie, un médecin qui tousse), marchands (herboriste, ferrailleur, charbonnier, colporteur qui vend hachette, masque à filtre ou sac de randonnée), trouvailles (sac abandonné, soldat tombé, caisse parachutée) et l'armoire à forcer.
 
 ## Pendant un arrêt
 
@@ -157,3 +162,9 @@ Les contrôles sont dans le [README](../README.md#contrôles).
 **Android** : le bouton retour fait comme Échap (il ferme le menu ouvert, sinon il ouvre la pause) et ne quitte le jeu que depuis l'écran titre. Quand l'app passe en arrière-plan (appel, notification, bouton accueil), le jeu se met en pause et se sauvegarde s'il est dans le train ou en trajet : Android peut fermer une app en arrière-plan. Sur PC, quitter la fenêtre met aussi en pause. La version du jeu s'affiche sur l'écran titre et dans le menu pause.
 
 Les touches sont définies par **position physique** : ZQSD fonctionne directement en AZERTY, sans réglage. Les consignes à l'écran s'adaptent au dernier périphérique utilisé (« Maintenir E », « Maintenir A » ou « Maintenir Agir »).
+
+**Options** (écran titre et pause) : volumes Musique et Effets, **Vibrations** (le téléphone, ou la manette, vibre quand un coup touche, quand on est touché ou agrippé, à chaque récolte, à l'arrivée d'une horde ; activées par défaut) et **Appui simple** (un appui sur Agir lance l'action, qui continue seule ; bouger l'arrête ; les consignes disent alors « Appuie sur E »). Réglages gardés dans `user://settings.cfg`. Chaque récolte et chaque coup qui touche font une petite gerbe de pixels.
+
+**Signaler un problème** (pause) : copie un rapport dans le presse-papiers (version, appareil, écran, arrêt, graine, dernières erreurs du jeu) et le garde dans `user://rapport.txt`. Le testeur le colle dans un message et dit ce qu'il faisait.
+
+**Mises à jour** : une partie en cours survit à une nouvelle version du jeu (les anciennes sauvegardes sont mises au format actuel, `GameState.migrate_save`).
