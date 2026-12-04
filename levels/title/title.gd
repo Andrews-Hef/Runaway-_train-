@@ -38,7 +38,7 @@ func _ready() -> void:
 	var options := HBoxContainer.new()
 	options.name = "Options"
 	_new_game.add_sibling(options)
-	_sound_button = _option_button(options, "Sound", "Son", toggle_sound)
+	_sound_button = _option_button(options, "Sound", "Options", toggle_sound)
 	_credits_button = _option_button(options, "Credits", "Crédits", toggle_credits)
 	MenuKit.focus_later(_continue if has_save else _new_game)
 	_add_version()

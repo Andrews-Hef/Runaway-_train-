@@ -18,7 +18,7 @@ extends CanvasLayer
 ##
 ## L'interface est construite en code (comme les menus du train) et lit GameState.
 
-enum View { NONE, PAUSE, CONTROLS, SOUND, CREDITS, CONFIRM_TITLE, INVENTORY }
+enum View { NONE, PAUSE, CONTROLS, SOUND, CREDITS, CONFIRM_TITLE, INVENTORY, REPORT }
 enum InventoryTab { ITEMS, GRADE }
 
 ## Le menu se referme (le casier du train rend alors la main au joueur).
@@ -172,7 +172,7 @@ func _input(event: InputEvent) -> void:
 	if view == View.NONE:
 		return
 	if event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
-		if view in [View.CONTROLS, View.SOUND, View.CREDITS, View.CONFIRM_TITLE]:
+		if view in [View.CONTROLS, View.SOUND, View.CREDITS, View.CONFIRM_TITLE, View.REPORT]:
 			_show_pause_buttons()
 		else:
 			close()
@@ -398,8 +398,9 @@ func _show_pause_buttons() -> void:
 	_pause_box.add_child(resume)
 	_pause_box.add_child(_button("Inventaire (%s)" % InputMode.label_for(&"inventory"), func() -> void: open_inventory()))
 	_pause_box.add_child(_button("Commandes", _show_controls))
-	_pause_box.add_child(_button("Son", _show_sound))
+	_pause_box.add_child(_button("Options", _show_sound))
 	_pause_box.add_child(_button("Crédits", _show_credits))
+	_pause_box.add_child(_button("Signaler un problème", _show_report))
 	_pause_box.add_child(_button("Écran titre", _confirm_title))
 	if not OS.has_feature("mobile") and not OS.has_feature("web"):
 		_pause_box.add_child(_button("Quitter le jeu", func() -> void: get_tree().quit()))
@@ -429,11 +430,38 @@ func _show_controls() -> void:
 func _show_sound() -> void:
 	view = View.SOUND
 	MenuKit.clear(_pause_box)
-	_pause_box.add_child(MenuKit.label("Son", MenuKit.GOLD))
+	_pause_box.add_child(MenuKit.label("Options", MenuKit.GOLD))
 	var settings := SoundSettings.create()
 	_pause_box.add_child(settings)
 	_pause_box.add_child(_button("Retour", _show_pause_buttons))
 	MenuKit.focus_later(settings.sliders[0])
+
+
+## Copie le rapport (version, appareil, partie, dernières erreurs) pour le coller dans un
+## message au développeur, et le montre.
+func _show_report() -> void:
+	view = View.REPORT
+	MenuKit.clear(_pause_box)
+	_pause_box.add_child(MenuKit.label("Signaler un problème", MenuKit.GOLD))
+	var report: String = BugReport.copy_to_clipboard()
+	var help := MenuKit.label("Rapport copié ! Colle-le dans un message au développeur et dis ce que tu faisais.", MenuKit.GOOD)
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.custom_minimum_size = Vector2(220.0, 0.0)
+	_pause_box.add_child(help)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(220.0, 92.0)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var text := MenuKit.label(report, MenuKit.MUTED)
+	text.name = "Report"
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size = Vector2(210.0, 0.0)
+	text.add_theme_font_size_override(&"font_size", 7)
+	scroll.add_child(text)
+	_pause_box.add_child(scroll)
+	_pause_box.add_child(_button("Copier à nouveau", func() -> void: BugReport.copy_to_clipboard()))
+	var back := _button("Retour", _show_pause_buttons)
+	_pause_box.add_child(back)
+	MenuKit.focus_later(back)
 
 
 func _show_credits() -> void:

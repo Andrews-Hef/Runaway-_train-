@@ -138,8 +138,11 @@ const WAGON_TYPES: Array[WagonData] = [
 	preload("res://data/wagons/greenhouse.tres"),
 	preload("res://data/wagons/laboratory.tres"),
 ]
-## Version du format de sauvegarde (à augmenter si le format change).
-const SAVE_VERSION: int = 1
+## Version du format de sauvegarde. Si le format change : l'augmenter ET ajouter l'étape
+## qui met à jour l'ancienne version dans migrate_save(), sinon une mise à jour du jeu
+## effacerait la partie en cours des joueurs.
+## 1 : rc1 à rc5. 2 : rc6, statistiques de la partie (bilan au terminus).
+const SAVE_VERSION: int = 2
 ## Voitures qu'on peut construire, dans l'ordre d'affichage.
 const BUILDABLE_WAGONS: Array[WagonData] = [
 	preload("res://data/wagons/dormitory.tres"),
@@ -245,6 +248,9 @@ var machine_notes: PackedStringArray = []
 ## Les derniers trajets des machines, le plus récent d'abord (onglet Machines) :
 ## {"stop": arrêt atteint, "produced": {...}, "consumed": {...}, "note": "..."}.
 var production_log: Array[Dictionary] = []
+## Statistiques de la partie (bilan au terminus, record) : ennemis abattus, ressources
+## rapportées, objets fabriqués… Voir count().
+var stats: Dictionary[StringName, int] = {}
 const PRODUCTION_LOG_SIZE: int = 5
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -253,6 +259,8 @@ var _resumed: bool = false
 
 
 func _ready() -> void:
+	# Garde les dernières erreurs pour « Signaler un problème » (menu pause).
+	ErrorLog.install()
 	new_run()
 
 
@@ -294,6 +302,7 @@ func new_run(run_seed: int = 0) -> void:
 	pending_intro = false
 	_horde_damage = 0.0
 	clock_minutes = DayClock.START_MINUTES
+	stats.clear()
 	found_plans.clear()
 	researched_plans.clear()
 	last_production.clear()
@@ -1500,12 +1509,30 @@ func to_save() -> Dictionary:
 		}),
 		"route_by_captain": route_by_captain,
 		"event": String(current_event.id) if current_event else "",
+		"stats": stats,
 	}
 
 
+## Met une ancienne sauvegarde au format actuel, étape par étape. Renvoie un dictionnaire
+## vide si c'est impossible (sauvegarde d'une version plus récente du jeu, ou illisible).
+static func migrate_save(data: Dictionary) -> Dictionary:
+	var version: int = int(data.get("version", 0))
+	if version < 1 or version > SAVE_VERSION:
+		return {}
+	var migrated: Dictionary = data.duplicate(true)
+	while version < SAVE_VERSION:
+		match version:
+			1:
+				migrated["stats"] = {} # rc6 : la partie n'avait pas encore de statistiques
+		version += 1
+		migrated["version"] = version
+	return migrated
+
+
 ## Recharge une partie. Renvoie false (et ne change rien) si la sauvegarde est illisible.
-func load_save(data: Dictionary) -> bool:
-	if int(data.get("version", 0)) != SAVE_VERSION or not data.has("stop_number"):
+func load_save(saved: Dictionary) -> bool:
+	var data: Dictionary = migrate_save(saved)
+	if data.is_empty() or not data.has("stop_number"):
 		return false
 	var zone: ZoneProfile = _find_by_id(ZONES, data.get("zone", ""))
 	var refuge: RefugeData = _find_by_id(REFUGES, data.get("refuge", ""))
@@ -1598,6 +1625,10 @@ func load_save(data: Dictionary) -> bool:
 		route_options.append(option)
 	current_event = _find_by_id(EVENTS, data.get("event", ""))
 	route_by_captain = bool(data.get("route_by_captain", false))
+	stats.clear()
+	var saved_stats: Dictionary = data.get("stats", {})
+	for id: String in saved_stats:
+		stats[StringName(id)] = maxi(int(saved_stats[id]), 0)
 	if route_options.is_empty() and current_zone and current_refuge == null:
 		route_options.append(StopOption.new(current_zone, current_seed, current_order, current_event))
 	storage_changed.emit()
