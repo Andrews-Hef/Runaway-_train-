@@ -48,6 +48,7 @@ const SUITES: Array[String] = [
 	"res://tests/test_bug_report.gd",
 	"res://tests/test_feel.gd",
 	"res://tests/test_events.gd",
+	"res://tests/test_terminus.gd",
 ]
 
 
@@ -74,6 +75,10 @@ func _initialize() -> void:
 func _run_all() -> void:
 	# Les tests n'écrivent jamais dans les vraies sauvegardes du joueur.
 	SaveStore.directory = "user://test_saves"
+	# Ni dans ses records (chaque arrêt atteint en note un).
+	Records.path = "user://test_records.cfg"
+	if FileAccess.file_exists(Records.path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.path))
 	# Énergie et pannes coupées : les autres systèmes se testent trajet après trajet sans
 	# arrêt forcé. Les tests de la chaudière (test_engine.gd) les rallument.
 	ProjectSettings.set_setting("game/debug/engine_trouble", false)

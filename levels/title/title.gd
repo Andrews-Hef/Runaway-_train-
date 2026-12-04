@@ -42,6 +42,7 @@ func _ready() -> void:
 	_credits_button = _option_button(options, "Credits", "Crédits", toggle_credits)
 	MenuKit.focus_later(_continue if has_save else _new_game)
 	_add_version()
+	_add_records()
 
 
 func _option_button(box: HBoxContainer, node_name: String, text: String, on_press: Callable) -> Button:
@@ -90,6 +91,19 @@ func toggle_sound() -> void:
 	_sound = SoundSettings.create()
 	_sound_button.get_parent().add_sibling(_sound)
 	_sound.sliders[0].grab_focus()
+
+
+## Le record (le plus loin qu'on soit allé, les terminus atteints), sous les boutons.
+func _add_records() -> void:
+	var summary: String = Records.summary()
+	if summary.is_empty():
+		return
+	var records := MenuKit.label(summary, MenuKit.GOLD)
+	records.name = "Records"
+	records.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	records.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	records.add_theme_font_size_override(&"font_size", 7)
+	_hint.add_sibling(records)
 
 
 func _add_version() -> void:

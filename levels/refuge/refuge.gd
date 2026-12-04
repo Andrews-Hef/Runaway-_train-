@@ -1,3 +1,4 @@
+class_name Refuge
 extends Node2D
 ## Gare refuge : une grande gare fortifiée sur la ligne, tous les GameState.REFUGE_EVERY arrêts.
 ##

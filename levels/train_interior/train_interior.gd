@@ -15,6 +15,7 @@ extends Node2D
 
 const STOP_SCENE: String = "res://levels/stop_zone/stop_zone.tscn"
 const REFUGE_SCENE: String = "res://levels/refuge/refuge.tscn"
+const VICTORY_SCENE: String = "res://levels/victory/victory.tscn"
 const JOURNEY_SCENE: String = "res://levels/journey/journey.tscn"
 const TrainMenu = preload("res://ui/train/train_menu.gd")
 const RouteMenu = preload("res://ui/route/route_menu.gd")
@@ -336,6 +337,8 @@ func _add_furniture(wagon_x: float, entry: Array) -> void:
 	spot.prompt = entry[3]
 	if station == &"lever" and GameState.is_incident_stop():
 		spot.prompt = "Descendre : le train est en panne"
+	elif station == &"lever" and GameState.is_terminus_stop():
+		spot.prompt = "Descendre au terminus"
 	elif station == &"lever" and GameState.is_refuge_stop():
 		spot.prompt = "Descendre à la gare refuge"
 	elif station == &"lever" and GameState.has_route_choice():
@@ -519,6 +522,8 @@ func _send_on_mission(_index: int, member: CrewMember) -> void:
 
 ## Scène de l'arrêt à venir : gare refuge ou zone à fouiller.
 func next_scene() -> String:
+	if GameState.is_terminus_stop():
+		return VICTORY_SCENE
 	return REFUGE_SCENE if GameState.is_refuge_stop() else STOP_SCENE
 
 

@@ -63,6 +63,8 @@ static func text_for(heading_to_stop: bool) -> String:
 	var refuge: RefugeData = GameState.next_refuge()
 	if not heading_to_stop and GameState.is_refuge_stop():
 		return "Tu es en gare : %s" % refuge.display_name
+	if heading_to_stop and GameState.is_terminus_stop():
+		return "%s : prochain arrêt, la fin du voyage !" % refuge.display_name
 	var left: int = GameState.stops_before_refuge(heading_to_stop)
 	if left == 0:
 		return "%s : prochain arrêt !" % refuge.display_name

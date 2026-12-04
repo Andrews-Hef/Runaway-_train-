@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RefugeData" format=3]
+
+[ext_resource type="Script" path="res://core/refuge_data.gd" id="2_refuge"]
+
+[resource]
+script = ExtResource("2_refuge")
+id = &"terminus"
+display_name = "Terminus de Port-Clair"
+description = "La ville au bout de la ligne, derrière ses digues. Pas de spores, pas de pillards : on dit qu'on y vit encore comme avant."

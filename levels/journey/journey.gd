@@ -135,6 +135,9 @@ func _fill_texts() -> void:
 	elif GameState.stop_number == 1:
 		_title.text = "Tu viens d'être recruté."
 		_subtitle.text = "Le capitaine t'envoie au premier arrêt. Rapporte ce que tu peux."
+	elif GameState.is_terminus_stop():
+		_title.text = "Le terminus en vue !"
+		_subtitle.text = "Port-Clair, au bout de la ligne. Encore un trajet et vous y êtes."
 	elif GameState.is_refuge_stop():
 		_title.text = "Une gare refuge en vue"
 		_subtitle.text = "Des murs, des gens, pas d'infection. On va pouvoir souffler."

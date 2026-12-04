@@ -108,6 +108,10 @@ const REFUGES: Array[RefugeData] = [
 	preload("res://data/refuges/fort_cendre.tres"),
 	preload("res://data/refuges/vireux.tres"),
 ]
+## Le bout de la ligne : à cet arrêt, à la place d'une gare refuge, le terminus. L'atteindre
+## gagne la partie (écran de victoire, bilan, records).
+const TERMINUS_STOP: int = 30
+const TERMINUS: RefugeData = preload("res://data/refuges/terminus.tres")
 
 ## Catalogue des ressources, dans l'ordre d'affichage (HUD, bilan, trajet).
 const LOOT_TYPES: Array[LootData] = [
@@ -366,8 +370,9 @@ func prepare_next_stop() -> void:
 	_resumed = false
 	stop_number += 1
 	route_options.clear()
+	Records.note_stop(stop_number)
 	if stop_number % REFUGE_EVERY == 0:
-		current_refuge = REFUGES[(stop_number / REFUGE_EVERY - 1) % REFUGES.size()]
+		current_refuge = TERMINUS if stop_number >= TERMINUS_STOP else REFUGES[(stop_number / REFUGE_EVERY - 1) % REFUGES.size()]
 		current_seed = _rng.randi()
 		current_order = null
 		current_event = null
@@ -640,14 +645,27 @@ func is_refuge_stop() -> bool:
 	return current_refuge != null
 
 
+## Le terminus : la dernière gare de la ligne, où la partie est gagnée.
+func is_terminus_stop() -> bool:
+	return current_refuge == TERMINUS
+
+
+## Ajoute à une statistique de la partie (bilan au terminus).
+func count(stat: StringName, amount: int = 1) -> void:
+	if amount > 0:
+		stats[stat] = stats.get(stat, 0) + amount
+
+
 ## Numéro de la prochaine gare refuge (l'arrêt en cours s'il en est une).
 func next_refuge_stop() -> int:
 	var rest: int = stop_number % REFUGE_EVERY
 	return stop_number if rest == 0 else stop_number + REFUGE_EVERY - rest
 
 
-## La prochaine gare refuge (celle de l'arrêt en cours s'il en est une).
+## La prochaine gare refuge (celle de l'arrêt en cours s'il en est une), ou le terminus.
 func next_refuge() -> RefugeData:
+	if next_refuge_stop() >= TERMINUS_STOP:
+		return TERMINUS
 	return REFUGES[(next_refuge_stop() / REFUGE_EVERY - 1) % REFUGES.size()]
 
 
@@ -672,6 +690,15 @@ func stop_description() -> String:
 func record_expedition(result: ExpeditionResult) -> void:
 	if not result.boarded:
 		return
+	count(&"searched")
+	var killed: int = 0
+	for amount: int in result.kills.values():
+		killed += amount
+	count(&"kills", killed)
+	count(&"harvested", result.total_items())
+	count(&"recruited", result.recruits.size())
+	if result.horde_repelled:
+		count(&"hordes")
 	result.order_completed = current_order != null and current_order.is_completed(result)
 	result.merit_gained = result.kill_merit() + (current_order.data.merit if result.order_completed else 0) \
 		+ (HORDE_MERIT if result.horde_repelled else 0)
@@ -771,6 +798,7 @@ func _bring_back_companion(result: ExpeditionResult) -> void:
 func craft(item: ItemData) -> bool:
 	if not is_known(item.plan) or not Crafting.craft(item, storage, owned_items):
 		return false
+	count(&"crafted")
 	storage_changed.emit()
 	equipment_changed.emit()
 	return true
@@ -1427,6 +1455,7 @@ func barter(refuge: RefugeData, deal: Barter.Deal, stall: Barter.Stall) -> bool:
 	var plans: Array[StringName] = deal.plans.duplicate()
 	var bought_items: bool = not deal.items.is_empty()
 	Barter.apply(refuge, deal, stall, storage, owned_items)
+	count(&"trades")
 	for plan_id: StringName in plans:
 		add_plan(plan_id)
 	storage_changed.emit()
@@ -1540,7 +1569,7 @@ func load_save(saved: Dictionary) -> bool:
 	if data.is_empty() or not data.has("stop_number"):
 		return false
 	var zone: ZoneProfile = _find_by_id(ZONES, data.get("zone", ""))
-	var refuge: RefugeData = _find_by_id(REFUGES, data.get("refuge", ""))
+	var refuge: RefugeData = _find_by_id(REFUGES + [TERMINUS], data.get("refuge", ""))
 	if zone == null and refuge == null:
 		return false
 	stop_number = int(data["stop_number"])
