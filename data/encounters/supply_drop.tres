@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://core/encounter_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://core/encounter_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="Resource_supply_drop_0"]
+script = ExtResource("1_choice")
+label = "L'ouvrir"
+reward = Dictionary[StringName, int]({
+&"cloth": 1
+})
+random_reward_pool = Array[StringName]([&"antiseptic", &"antibiotics", &"coal", &"parts"])
+random_reward_amount = Vector2i(2, 3)
+outcome_text = "Des rations moisies... et du matériel encore bon."
+
+[sub_resource type="Resource" id="Resource_supply_drop_1"]
+script = ExtResource("1_choice")
+label = "La laisser"
+leave = true
+outcome_text = "Un piège, peut-être. Tu ne tentes pas."
+
+[resource]
+script = ExtResource("2_data")
+id = &"supply_drop"
+title = "Une caisse parachutée"
+text = "Une caisse militaire, son parachute pris dans les branches. Le sceau est intact. Quelqu'un, quelque part, ravitaille encore."
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_supply_drop_0"), SubResource("Resource_supply_drop_1")])
+prompt = "Examiner"

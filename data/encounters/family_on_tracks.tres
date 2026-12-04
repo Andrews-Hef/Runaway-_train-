@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://core/encounter_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://core/encounter_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="Resource_family_on_tracks_0"]
+script = ExtResource("1_choice")
+label = "Prendre la mère à bord (2 tissus pour la route)"
+cost = Dictionary[StringName, int]({
+&"cloth": 2
+})
+recruit_role = &"medic"
+recruit_role_label = "soins"
+recruit_infection_chance = 0.25
+outcome_text = "{nom} serre sa fille contre elle. « Je soignais les gens, avant. Je peux encore. »"
+
+[sub_resource type="Resource" id="Resource_family_on_tracks_1"]
+script = ExtResource("1_choice")
+label = "Leur donner 2 plantes saines"
+cost = Dictionary[StringName, int]({
+&"herb": 2
+})
+random_reward_pool = Array[StringName]([&"cloth", &"wood"])
+random_reward_amount = Vector2i(1, 2)
+outcome_text = "La mère te glisse quelque chose dans la main en partant. « Pour la route. »"
+
+[sub_resource type="Resource" id="Resource_family_on_tracks_2"]
+script = ExtResource("1_choice")
+label = "Passer ton chemin"
+leave = true
+outcome_text = "Elles s'éloignent sur les traverses sans se retourner."
+
+[resource]
+script = ExtResource("2_data")
+id = &"family_on_tracks"
+title = "Une famille sur la voie"
+text = "Une mère et sa fille marchent le long des rails, un baluchon sur l'épaule. « On va vers le sud. La petite tousse un peu, mais ce n'est rien... »"
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_family_on_tracks_0"), SubResource("Resource_family_on_tracks_1"), SubResource("Resource_family_on_tracks_2")])

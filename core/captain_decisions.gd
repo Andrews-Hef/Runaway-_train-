@@ -10,7 +10,8 @@ const REST_AT: int = 60
 const STOCK_LOW: float = 0.2
 
 
-## La voie la plus sûre : danger le plus bas, en évitant une horde repérée et la pluie.
+## La voie la plus sûre : danger le plus bas, en évitant une horde repérée et les dangers
+## annoncés (pluie, brume) ; une aubaine (convoi abandonné) ne lui fait pas peur.
 static func pick_route(options: Array, stop_number: int) -> int:
 	var best: int = 0
 	var best_score: float = INF
@@ -20,7 +21,8 @@ static func pick_route(options: Array, stop_number: int) -> int:
 		var score: float = zone.danger(stop_number) * 10.0 + zone.expected_enemies(stop_number)
 		if option.get(&"horde_spotted"):
 			score += 15.0
-		if option.get(&"event") != null:
+		var event: EventData = option.get(&"event")
+		if event and event.is_hazard():
 			score += 3.0
 		if score < best_score:
 			best_score = score

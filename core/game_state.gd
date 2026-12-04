@@ -59,11 +59,16 @@ const REGIONS: Array[BiomeData] = [
 ]
 ## Nombre de voies proposées à chaque aiguillage.
 const ROUTE_CHOICES: int = 2
-## Événements d'arrêt possibles. Les annoncés (pluie) sont tirés pour chaque voie de
-## l'aiguillage ; les surprises (horde) sont tirées à l'arrivée, sans prévenir.
+## Événements d'arrêt possibles. Les annoncés (pluie, brume, convoi) sont tirés pour chaque
+## voie de l'aiguillage ; les surprises (horde, raid) sont tirées à l'arrivée, sans prévenir.
+## Ajouter à la FIN : chaque événement est tiré dans l'ordre, l'ordre des anciens ne doit pas
+## changer (mêmes graines, mêmes parties).
 const EVENTS: Array[EventData] = [
 	preload("res://data/events/infected_rain.tres"),
 	preload("res://data/events/horde.tres"),
+	preload("res://data/events/spore_mist.tres"),
+	preload("res://data/events/abandoned_convoy.tres"),
+	preload("res://data/events/raider_raid.tres"),
 ]
 ## État du train : en dessous, il est abîmé (les machines s'arrêtent)...
 const TRAIN_DAMAGED: float = 0.6

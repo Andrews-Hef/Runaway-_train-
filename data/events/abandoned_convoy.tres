@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EventData" format=3]
+
+[ext_resource type="Script" path="res://core/event_data.gd" id="1_event"]
+
+[resource]
+script = ExtResource("1_event")
+id = &"abandoned_convoy"
+display_name = "Convoi abandonné"
+forecast_text = "Convoi abandonné repéré : caisses en plus"
+description = "Un convoi s'est arrêté là, ses caisses encore pleines. Fouille vite : tu n'es sûrement pas le seul à l'avoir repéré."
+chances = Dictionary[StringName, float]({
+&"countryside": 0.12,
+&"marsh": 0.06,
+&"city": 0.1,
+&"industrial": 0.12,
+&"tundra": 0.12
+})
+min_stop = 2
+extra_caches = Vector2i(3, 4)
+arrival_toast = "Le convoi abandonné est là : %d caisses à fouiller en plus."

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EventData" format=3]
+
+[ext_resource type="Script" path="res://core/event_data.gd" id="1_event"]
+
+[resource]
+script = ExtResource("1_event")
+id = &"raider_raid"
+display_name = "Raid de pillards"
+announced = false
+forecast_text = ""
+description = "Des pillards ont repéré le train à l'arrêt. Ils viennent le dépouiller : défends-le."
+chances = Dictionary[StringName, float]({
+&"countryside": 0.06,
+&"marsh": 0.04,
+&"city": 0.12,
+&"industrial": 0.14,
+&"tundra": 0.06
+})
+min_stop = 6
+horde_delay = Vector2(10, 18)
+horde_size = Vector2i(3, 4)
+horde_growth = 6
+horde_max = 8
+horde_mix = Dictionary[StringName, float]({
+&"raider": 0.65,
+&"raider_brute": 0.35
+})
+horde_toast = "Des pillards attaquent le train ! Repousse-les avant qu'ils ne le dépouillent."
+horde_sound = &"bark"
+train_damage_per_hit = 0.025

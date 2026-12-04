@@ -1,6 +1,7 @@
 class_name Weather
 extends CanvasLayer
-## Ambiance à l'écran : neige (toundra), brume pâle (marais), pluie infectée (événement).
+## Ambiance à l'écran : neige (toundra), brume pâle (marais), pluie infectée et brume de
+## spores (événements).
 ## Des particules dessinées par-dessus le monde, sous l'interface. Rien ne change dans
 ## le jeu : les effets de la pluie sont dans InfectedRain.
 
@@ -10,11 +11,14 @@ const SNOW_COLOR: Color = Color(1.0, 1.0, 1.0, 0.85)
 ## Pluie infectée : violette (le violet = l'infection), ciel assombri.
 const RAIN_COLOR: Color = Color(0.78, 0.6, 1.0, 0.7)
 const RAIN_SKY: Color = Color(0.2, 0.1, 0.3, 0.28)
+## Brume de spores : nuage violet pâle (les spores infectent), voile plus léger.
+const SPORE_COLOR: Color = Color(0.82, 0.72, 0.96, 0.75)
+const SPORE_SKY: Color = Color(0.32, 0.24, 0.4, 0.3)
 
 
 ## L'ambiance d'un biome (&"snow", &"spores"), ou null s'il n'en a pas.
 static func make(kind: StringName) -> Weather:
-	if not kind in [&"snow", &"spores", &"infected_rain"]:
+	if not kind in [&"snow", &"spores", &"infected_rain", &"spore_mist"]:
 		return null
 	var weather := Weather.new()
 	weather.name = "Weather"
@@ -38,6 +42,9 @@ func _ready() -> void:
 	particles.preprocess = 8.0
 	if kind == &"infected_rain":
 		_setup_rain(view)
+		return
+	if kind == &"spore_mist":
+		_setup_spore_mist(view)
 		return
 	if kind == &"snow":
 		particles.position = Vector2(view.x / 2.0, -8.0)
@@ -92,6 +99,37 @@ func _setup_rain(view: Vector2) -> void:
 	particles.initial_velocity_max = 220.0
 	particles.particle_flag_align_y = true
 	particles.color = RAIN_COLOR
+	particles.emitting = false
+	add_child(particles)
+
+
+## Brume de spores : gros flocons violets pâles qui dérivent lentement, voile léger.
+## Arrêtée au départ, comme la pluie : set_rain().
+func _setup_spore_mist(view: Vector2) -> void:
+	sky = ColorRect.new()
+	sky.name = "Sky"
+	sky.color = SPORE_SKY
+	sky.modulate.a = 0.0
+	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(sky)
+	particles.position = view / 2.0
+	particles.emission_rect_extents = view / 2.0 + Vector2(20.0, 10.0)
+	particles.amount = 220
+	particles.lifetime = 6.0
+	particles.preprocess = 0.0
+	particles.direction = Vector2(1.0, -0.2)
+	particles.spread = 30.0
+	particles.gravity = Vector2.ZERO
+	particles.initial_velocity_min = 4.0
+	particles.initial_velocity_max = 12.0
+	particles.scale_amount_min = 3.0
+	particles.scale_amount_max = 6.0
+	var fade := Gradient.new()
+	fade.set_color(0, Color(SPORE_COLOR, 0.0))
+	fade.set_color(1, Color(SPORE_COLOR, 0.0))
+	fade.add_point(0.3, SPORE_COLOR) # apparaît, flotte, s'efface
+	particles.color_ramp = fade
 	particles.emitting = false
 	add_child(particles)
 

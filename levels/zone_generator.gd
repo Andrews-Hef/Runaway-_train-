@@ -139,7 +139,10 @@ class Layout:
 
 ## reserved : points à garder dégagés (ex. l'apparition du joueur), voir RESERVED_RADIUS.
 ## stop_number : les ennemis dont min_stop est plus grand n'apparaissent pas encore.
-static func generate(profile: ZoneProfile, zone_seed: int, reserved: Array[Vector2] = [], stop_number: int = 1000) -> Layout:
+## extra : objets en plus (événement « convoi abandonné » : des caisses), placés après tout
+## le reste avec leur propre tirage : la zone d'une graine ne change pas sans eux.
+static func generate(profile: ZoneProfile, zone_seed: int, reserved: Array[Vector2] = [], stop_number: int = 1000,
+		extra: Dictionary[StringName, int] = {}) -> Layout:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = zone_seed
 	var layout := Layout.new()
@@ -168,6 +171,10 @@ static func generate(profile: ZoneProfile, zone_seed: int, reserved: Array[Vecto
 			continue
 		var wanted: int = rng.randi_range(range_.x, range_.y)
 		_scatter(layout, enemy.id, wanted, rng, occupied, reserved, rule_for(enemy.id), ENEMY_SAFE_RADIUS)
+	var extra_rng := RandomNumberGenerator.new()
+	extra_rng.seed = zone_seed + 77
+	for kind: StringName in extra:
+		_scatter(layout, kind, extra[kind], extra_rng, occupied, reserved, rule_for(kind), ENEMY_SAFE_RADIUS)
 	return layout
 
 

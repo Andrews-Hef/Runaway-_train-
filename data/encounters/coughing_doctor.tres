@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://core/encounter_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://core/encounter_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="Resource_coughing_doctor_0"]
+script = ExtResource("1_choice")
+label = "L'emmener (il soignera l'équipage)"
+recruit_role = &"medic"
+recruit_role_label = "soins"
+recruit_infection_chance = 0.55
+outcome_text = "{nom} se lève avec peine. « Merci. Gardez-moi à l'œil, si ça vous rassure. »"
+
+[sub_resource type="Resource" id="Resource_coughing_doctor_1"]
+script = ExtResource("1_choice")
+label = "3 tissus contre ses antiseptiques"
+cost = Dictionary[StringName, int]({
+&"cloth": 3
+})
+reward = Dictionary[StringName, int]({
+&"antiseptic": 2
+})
+outcome_text = "Il compte les flacons d'une main tremblante et te les tend."
+
+[sub_resource type="Resource" id="Resource_coughing_doctor_2"]
+script = ExtResource("1_choice")
+label = "4 plantes contre ses notes de pharmacie"
+cost = Dictionary[StringName, int]({
+&"herb": 4
+})
+reward_plan = &"pharmacy"
+outcome_text = "« Toutes mes formules. Fais-en bon usage. »"
+
+[sub_resource type="Resource" id="Resource_coughing_doctor_3"]
+script = ExtResource("1_choice")
+label = "Garder tes distances"
+leave = true
+outcome_text = "Tu recules. Il hoche la tête, sans t'en vouloir."
+
+[resource]
+script = ExtResource("2_data")
+id = &"coughing_doctor"
+title = "Un médecin qui tousse"
+text = "Un homme en blouse sale, assis sur une caisse de médicaments. Il tousse dans son coude. « Je sais ce que tu penses. Ce n'est pas l'infection. Enfin... je crois. »"
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_coughing_doctor_0"), SubResource("Resource_coughing_doctor_1"), SubResource("Resource_coughing_doctor_2"), SubResource("Resource_coughing_doctor_3")])

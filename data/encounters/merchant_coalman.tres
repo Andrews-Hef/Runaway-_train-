@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://core/encounter_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://core/encounter_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="Resource_merchant_coalman_0"]
+script = ExtResource("1_choice")
+label = "4 ferrailles contre 3 charbons"
+cost = Dictionary[StringName, int]({
+&"scrap": 4
+})
+reward = Dictionary[StringName, int]({
+&"coal": 3
+})
+outcome_text = "Il pèse les morceaux à la main, satisfait."
+
+[sub_resource type="Resource" id="Resource_merchant_coalman_1"]
+script = ExtResource("1_choice")
+label = "5 bois contre 2 charbons"
+cost = Dictionary[StringName, int]({
+&"wood": 5
+})
+reward = Dictionary[StringName, int]({
+&"coal": 2
+})
+outcome_text = "« Le bois, ça brûle trop vite. Le charbon, ça tient. »"
+
+[sub_resource type="Resource" id="Resource_merchant_coalman_2"]
+script = ExtResource("1_choice")
+label = "2 pièces mécaniques contre 5 charbons"
+cost = Dictionary[StringName, int]({
+&"parts": 2
+})
+reward = Dictionary[StringName, int]({
+&"coal": 5
+})
+outcome_text = "« Pour ma brouette. La roue grince. »"
+
+[sub_resource type="Resource" id="Resource_merchant_coalman_3"]
+script = ExtResource("1_choice")
+label = "Partir"
+leave = true
+outcome_text = "Il repart en sifflant, la brouette bringuebalante."
+
+[resource]
+script = ExtResource("2_data")
+id = &"merchant_coalman"
+title = "Le charbonnier"
+text = "Un homme couvert de suie pousse une brouette pleine de charbon. « Du bon, du sec. Je prends la ferraille et le bois. »"
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_merchant_coalman_0"), SubResource("Resource_merchant_coalman_1"), SubResource("Resource_merchant_coalman_2"), SubResource("Resource_merchant_coalman_3")])
+repeatable = true

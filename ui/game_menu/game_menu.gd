@@ -476,15 +476,17 @@ func _show_credits() -> void:
 
 ## Les commandes du périphérique : [action, touche(s)].
 static func controls_lines(device: int) -> Array[Array]:
+	# Appui simple (Options) : on n'a plus à maintenir Agir.
+	var hold: String = "" if PlaySettings.tap_to_interact else " (maintenir)"
 	match device:
 		InputMode.Device.GAMEPAD:
-			return [["Se déplacer", "Stick gauche, croix"], ["Frapper", "X"], ["Agir, fouiller", "A (maintenir)"],
+			return [["Se déplacer", "Stick gauche, croix"], ["Frapper", "X"], ["Agir, fouiller", "A" + hold],
 				["Inventaire", "Y"], ["Pause", "Start"], ["Retour", "B"]]
 		InputMode.Device.TOUCH:
-			return [["Se déplacer", "Joystick à gauche"], ["Frapper", "Bouton Coup"], ["Agir, fouiller", "Bouton Agir (maintenir)"],
+			return [["Se déplacer", "Joystick à gauche"], ["Frapper", "Bouton Coup"], ["Agir, fouiller", "Bouton Agir" + hold],
 				["Inventaire", "Bouton Sac, à droite"], ["Pause", "Bouton II, à droite"], ["Retour", "Bouton retour du téléphone"]]
 	return [["Se déplacer", "ZQSD, WASD ou flèches"], ["Frapper", "Espace ou clic gauche"],
-		["Agir, fouiller", "E (maintenir)"], ["Inventaire", "I ou Tab"], ["Pause", "Échap"]]
+		["Agir, fouiller", "E" + hold], ["Inventaire", "I ou Tab"], ["Pause", "Échap"]]
 
 
 func _confirm_title() -> void:
@@ -959,8 +961,8 @@ static func hint_text(kind: StringName, device: int) -> String:
 	var labels: Array = [InputMode.LABELS[&"inventory"][device], InputMode.LABELS[&"pause"][device]]
 	var menus: String = "%s : inventaire · %s : pause" % labels
 	if kind == &"zone":
-		return "%s : frapper · %s (maintenir) : fouiller · %s" % [
-			InputMode.LABELS[&"attack"][device], InputMode.LABELS[&"interact"][device], menus]
+		return "%s : frapper · %s%s : fouiller · %s" % [InputMode.LABELS[&"attack"][device],
+			InputMode.LABELS[&"interact"][device], "" if PlaySettings.tap_to_interact else " (maintenir)", menus]
 	return menus
 
 

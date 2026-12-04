@@ -91,6 +91,8 @@ var _rain_seconds_shown: int = -1
 ## Horde de cet arrêt (null s'il n'y en a pas).
 var horde: Horde
 var _horde_event: EventData
+## Caisses en plus de l'aubaine (convoi abandonné), pour le message d'arrivée.
+var _extra_caches: int = 0
 var _train_attacked: bool = false
 var _train_broke_down: bool = false
 ## Heure à l'arrivée (minutes, voir DayClock) ; elle avance pendant l'arrêt.
@@ -139,7 +141,7 @@ func _ready() -> void:
 	biome = zone.biome if zone.biome else DEFAULT_BIOME
 	var zone_seed: int = seed_override if seed_override != 0 else GameState.current_seed
 	var player_spawn: Vector2 = ZoneGenerator.TRAIN_POSITION + _train.door.position + Vector2(0.0, 40.0)
-	layout = ZoneGenerator.generate(zone, zone_seed, [player_spawn], GameState.stop_number)
+	layout = ZoneGenerator.generate(zone, zone_seed, [player_spawn], GameState.stop_number, _event_extras(zone_seed))
 	_encounter_rng.seed = zone_seed + 1
 	_combat_rng.seed = zone_seed + 2
 	_apply_biome()
@@ -308,18 +310,22 @@ func _setup_camera() -> void:
 	_camera.reset_smoothing()
 
 
-# --- Pluie infectée -----------------------------------------------------------------
+# --- Dangers météo (pluie infectée, brume de spores) et aubaines ---------------------
 
 func _setup_event() -> void:
 	var event: EventData = event_override if event_override else GameState.current_event
-	if event == null or event.id != &"infected_rain":
+	if event == null:
 		return
 	_rain_rng.seed = (seed_override if seed_override != 0 else GameState.current_seed) + 21
+	if _extra_caches > 0 and not event.arrival_toast.is_empty():
+		_hud.call(&"toast", event.arrival_toast % _extra_caches, false)
+	if not event.is_hazard():
+		return
 	rain = InfectedRain.new()
 	rain.name = "InfectedRain"
 	add_child(rain)
 	rain.setup(event, layout.stop_duration, _rain_rng)
-	_rain_weather = Weather.make(&"infected_rain")
+	_rain_weather = Weather.make(event.weather)
 	add_child(_rain_weather)
 	rain.warned.connect(_on_rain_warned)
 	rain.started.connect(_on_rain_started)
@@ -339,15 +345,17 @@ func is_sheltered(at: Vector2) -> bool:
 
 
 func _on_rain_warned(seconds: float) -> void:
-	Audio.play(&"thunder", 0.1)
+	if rain.event.stormy:
+		Audio.play(&"thunder", 0.1)
 	_rain_weather.set_rain(0.4, 3.0)
-	_hud.call(&"toast", "Le ciel se couvre : une pluie infectée arrive ! Trouve un abri.", true)
+	_hud.call(&"toast", rain.event.warning_toast, true)
 	_show_rain_time(true)
 
 
 func _on_rain_started(_duration: float) -> void:
-	Audio.play(&"thunder", 0.1, -3.0)
-	Audio.set_loop(&"rain_loop", true, self, 2.0)
+	if rain.event.stormy:
+		Audio.play(&"thunder", 0.1, -3.0)
+		Audio.set_loop(&"rain_loop", true, self, 2.0)
 	_rain_weather.set_rain(1.0, 1.0)
 	_spawn_rain_infected()
 	_show_rain_time(true)
@@ -359,7 +367,7 @@ func _on_rain_ended() -> void:
 	var grown: int = _grow_sprouts()
 	_hud.call(&"set_weather", "", false)
 	if grown > 0:
-		_hud.call(&"toast", "La pluie cesse. Des plantes infectées ont poussé.", false)
+		_hud.call(&"toast", rain.event.end_toast, false)
 
 
 ## Compte à rebours du HUD : « Pluie dans 8 s », puis « Pluie 0:35 · à découvert ! ».
@@ -372,10 +380,10 @@ func _show_rain_time(force: bool = false) -> void:
 	_rain_seconds_shown = seconds
 	match rain.phase:
 		InfectedRain.Phase.WARNING:
-			_hud.call(&"set_weather", "Pluie dans %d s" % seconds, true)
+			_hud.call(&"set_weather", "%s dans %d s" % [rain.event.hud_label, seconds], true)
 		InfectedRain.Phase.RAINING:
 			var sheltered: bool = is_sheltered(_player.global_position)
-			_hud.call(&"set_weather", "Pluie %d:%02d · %s" % [seconds / 60, seconds % 60,
+			_hud.call(&"set_weather", "%s %d:%02d · %s" % [rain.event.hud_label, seconds / 60, seconds % 60,
 				"à l'abri" if sheltered else "à découvert !"], not sheltered)
 
 
@@ -400,6 +408,19 @@ func _grow_sprouts() -> int:
 		_add_glow(herb)
 	_update_daylight(true)
 	return spots.size()
+
+
+## Aubaine (convoi abandonné) : les caisses en plus, placées par le générateur avec les
+## autres objets. Tirées de la graine de l'arrêt.
+func _event_extras(zone_seed: int) -> Dictionary[StringName, int]:
+	var event: EventData = event_override if event_override else GameState.current_event
+	var extras: Dictionary[StringName, int] = {}
+	if event and event.extra_caches != Vector2i.ZERO:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = zone_seed + 23
+		_extra_caches = rng.randi_range(event.extra_caches.x, event.extra_caches.y)
+		extras[&"cache"] = _extra_caches
+	return extras
 
 
 ## Jusqu'à `count` points au centre de tuiles infectées, à `min_distance` px au moins
@@ -676,7 +697,7 @@ func _setup_horde(zone_seed: int) -> void:
 	# Arrêt forcé : le train immobile attire toujours une horde, et vite.
 	if GameState.is_incident_stop() and surprise_override == null:
 		_horde_event = incident_horde()
-	if _horde_event == null or _horde_event.id != &"horde":
+	if _horde_event == null or not _horde_event.is_attack():
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = zone_seed + 31
@@ -692,11 +713,11 @@ func _setup_horde(zone_seed: int) -> void:
 func _on_horde_arrived(members: Array[EnemyData]) -> void:
 	if not _session.is_running():
 		return
-	Audio.play(&"horde", 0.0)
+	Audio.play(_horde_event.horde_sound, 0.0)
 	Haptics.pulse(&"horde")
 	_danger = true
 	_refresh_music()
-	_hud.call(&"toast", "Une horde ! Elle fonce sur le train : défends-le !", true)
+	_hud.call(&"toast", _horde_event.horde_toast, true)
 	_hud.call(&"set_train_condition", GameState.train_condition)
 	var size_px := Vector2(layout.size_in_pixels())
 	var rng := RandomNumberGenerator.new()
@@ -732,7 +753,8 @@ func _on_horde_repelled() -> void:
 	_danger = false
 	Audio.play(&"order_done")
 	_refresh_music()
-	_hud.call(&"toast", "Horde repoussée ! +%d mérite au retour." % GameState.HORDE_MERIT, false)
+	_hud.call(&"toast", "%s repoussée ! +%d mérite au retour." % ["Horde" if _horde_event.id == &"horde" else "Attaque",
+		GameState.HORDE_MERIT], false)
 
 
 # --- Branchement des systèmes ----------------------------------------------------

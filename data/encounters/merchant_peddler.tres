@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://core/encounter_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://core/encounter_data.gd" id="2_data"]
+[ext_resource type="Resource" path="res://data/items/tool_hatchet.tres" id="3_tool_hatchet"]
+[ext_resource type="Resource" path="res://data/items/mask_filter.tres" id="4_mask_filter"]
+[ext_resource type="Resource" path="res://data/items/bag_hiking.tres" id="5_bag_hiking"]
+
+[sub_resource type="Resource" id="Resource_merchant_peddler_0"]
+script = ExtResource("1_choice")
+label = "4 ferrailles et 2 bois contre une hachette"
+cost = Dictionary[StringName, int]({
+&"scrap": 4,
+&"wood": 2
+})
+reward_item = ExtResource("3_tool_hatchet")
+outcome_text = "« Elle coupe encore. J'en ai fendu, des portes. »"
+
+[sub_resource type="Resource" id="Resource_merchant_peddler_1"]
+script = ExtResource("1_choice")
+label = "3 tissus et 2 pièces contre un masque à filtre"
+cost = Dictionary[StringName, int]({
+&"cloth": 3,
+&"parts": 2
+})
+reward_item = ExtResource("4_mask_filter")
+outcome_text = "« Change le filtre de temps en temps. Si tu en trouves. »"
+
+[sub_resource type="Resource" id="Resource_merchant_peddler_2"]
+script = ExtResource("1_choice")
+label = "6 plantes contre un sac de randonnée"
+cost = Dictionary[StringName, int]({
+&"herb": 6
+})
+reward_item = ExtResource("5_bag_hiking")
+outcome_text = "« Tu porteras plus. Ou tu courras moins vite. »"
+
+[sub_resource type="Resource" id="Resource_merchant_peddler_3"]
+script = ExtResource("1_choice")
+label = "Partir"
+leave = true
+outcome_text = "Elle hausse les épaules et resserre ses sangles."
+
+[resource]
+script = ExtResource("2_data")
+id = &"merchant_peddler"
+title = "Le colporteur"
+text = "Une femme maigre porte un sac à dos plus grand qu'elle, hérissé d'outils. « Tout a un prix. Montre-moi ce que tu as. »"
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_merchant_peddler_0"), SubResource("Resource_merchant_peddler_1"), SubResource("Resource_merchant_peddler_2"), SubResource("Resource_merchant_peddler_3")])
+repeatable = true

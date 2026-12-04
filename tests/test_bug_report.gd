@@ -3,6 +3,9 @@ extends TestCase
 ## survivent aux mises à jour du jeu.
 
 
+var _scene: Node
+
+
 func before_each() -> void:
 	GameState.new_run(31)
 	GameState.prepare_next_stop()
@@ -10,6 +13,8 @@ func before_each() -> void:
 
 func after_each() -> void:
 	GameMenu.close()
+	if is_instance_valid(_scene):
+		_scene.free()
 	GameState.new_run()
 
 
@@ -43,6 +48,11 @@ func test_le_rapport_dit_tout_ce_qu_il_faut() -> void:
 
 
 func test_signaler_un_probleme_depuis_la_pause() -> void:
+	# La pause ne s'ouvre que pendant une partie (ici : à bord).
+	_scene = Node.new()
+	_scene.scene_file_path = "res://levels/train_interior/train_interior.tscn"
+	tree.root.add_child(_scene)
+	tree.current_scene = _scene
 	GameMenu.open_pause()
 	var report_button := _button(GameMenu, "Signaler un problème")
 	assert_true(report_button != null, "bouton dans la pause")

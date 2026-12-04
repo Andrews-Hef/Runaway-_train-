@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EventData" format=3]
+
+[ext_resource type="Script" path="res://core/event_data.gd" id="1_event"]
+
+[resource]
+script = ExtResource("1_event")
+id = &"spore_mist"
+display_name = "Brume de spores"
+forecast_text = "Brume de spores annoncée"
+description = "Un nuage de spores rampe au ras du sol. Moins violent que la pluie, mais plus long : à découvert, l'infection monte doucement. Abrite-toi contre un bâtiment, un conteneur ou le train."
+chances = Dictionary[StringName, float]({
+&"countryside": 0.1,
+&"marsh": 0.25,
+&"city": 0.08,
+&"industrial": 0.12
+})
+min_stop = 5
+start_window = Vector2(0.15, 0.35)
+warning_time = 10.0
+duration = Vector2(50, 70)
+exposure_rate = 0.003
+sprouts = Vector2i(2, 4)
+extra_infected = Vector2i(0, 1)
+weather = &"spore_mist"
+stormy = false
+hud_label = "Brume"
+warning_toast = "Une brume de spores monte du sol ! Trouve un abri."
+end_toast = "La brume se dissipe. Des plantes infectées ont poussé."
