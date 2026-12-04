@@ -497,4 +497,4 @@ func _refresh_prompt() -> void:
 		return
 	_prompt.visible = is_instance_valid(_target)
 	if _prompt.visible:
-		_prompt.text = "Maintenir %s : %s" % [InputMode.label_for(&"interact"), _target.prompt]
+		_prompt.text = InputMode.interact_hint(_target.prompt)

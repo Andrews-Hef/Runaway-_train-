@@ -42,6 +42,9 @@ func interact(actor: Node2D) -> void:
 	if not loot_pool.is_empty():
 		found = loot_pool.pick_random()
 	harvested.emit(found, randi_range(amount_min, amount_max), exposure_on_harvest)
+	Haptics.pulse(&"harvest")
+	if found and get_parent():
+		Burst.spawn(get_parent(), global_position + Vector2(0.0, -6.0), found.color, 9, 44.0)
 	if bonus_loot and randf() < bonus_chance:
 		harvested.emit(bonus_loot, 1, 0.0)
 	super(actor)

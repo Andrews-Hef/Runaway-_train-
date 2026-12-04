@@ -377,7 +377,7 @@ func _refresh_prompt() -> void:
 		return
 	var blocked: String = _interactor.block_reason() if _interactor else ""
 	if blocked.is_empty():
-		_prompt.text = "Maintenir %s : %s" % [InputMode.label_for(&"interact"), _target.prompt]
+		_prompt.text = InputMode.interact_hint(_target.prompt)
 		_prompt.remove_theme_color_override(&"font_color")
 	else:
 		_prompt.text = blocked

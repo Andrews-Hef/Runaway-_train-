@@ -693,6 +693,7 @@ func _on_horde_arrived(members: Array[EnemyData]) -> void:
 	if not _session.is_running():
 		return
 	Audio.play(&"horde", 0.0)
+	Haptics.pulse(&"horde")
 	_danger = true
 	_refresh_music()
 	_hud.call(&"toast", "Une horde ! Elle fonce sur le train : défends-le !", true)

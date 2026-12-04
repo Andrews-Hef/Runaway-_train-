@@ -1,14 +1,25 @@
 class_name SoundSettings
 extends VBoxContainer
-## Les deux volumes, Musique et Effets : un curseur chacun (manette et clavier : gauche /
-## droite ; souris et doigt : on le fait glisser). Le menu pause et l'écran titre s'en
-## servent. Chaque réglage est appliqué tout de suite et gardé (Audio.set_volume).
+## Le menu Options : les deux volumes, Musique et Effets (un curseur chacun : manette et
+## clavier gauche / droite, souris et doigt on le fait glisser), puis les réglages de jeu
+## (vibrations, appui simple sur Agir). Le menu pause et l'écran titre s'en servent. Chaque
+## réglage est appliqué tout de suite et gardé (Audio.set_volume, PlaySettings).
 
 ## [texte, bus audio].
 const ROWS: Array[Array] = [["Musique", &"Music"], ["Effets", &"SFX"]]
 const STEP: float = 0.05
 
 var sliders: Array[HSlider] = []
+## Interrupteurs Oui/Non des réglages de jeu, dans l'ordre de TOGGLES.
+var toggles: Array[Button] = []
+
+## [texte, infobulle, lecture, écriture].
+static var TOGGLES: Array[Array] = [
+	["Vibrations", "Le téléphone ou la manette vibre aux coups, dégâts, récoltes et hordes.",
+		func() -> bool: return PlaySettings.vibrations, PlaySettings.set_vibrations],
+	["Appui simple", "Un appui sur Agir lance l'action, qui continue seule : plus besoin de maintenir. Bouger l'arrête.",
+		func() -> bool: return PlaySettings.tap_to_interact, PlaySettings.set_tap_to_interact],
+]
 
 
 static func create() -> SoundSettings:
@@ -48,6 +59,28 @@ func _build() -> void:
 				Audio.play(&"pickup", 0.0)) # on entend tout de suite le nouveau volume
 		add_child(row)
 		sliders.append(slider)
+	for line: Array in TOGGLES:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 6)
+		row.tooltip_text = line[1]
+		var title := MenuKit.label(line[0], MenuKit.MUTED)
+		title.custom_minimum_size = Vector2(78.0, 0.0)
+		row.add_child(title)
+		var toggle := Button.new()
+		toggle.toggle_mode = true
+		toggle.button_pressed = (line[2] as Callable).call()
+		toggle.text = "Oui" if toggle.button_pressed else "Non"
+		toggle.tooltip_text = line[1]
+		toggle.custom_minimum_size = Vector2(40.0, 0.0)
+		toggle.focus_mode = Control.FOCUS_ALL
+		var write: Callable = line[3]
+		toggle.toggled.connect(func(on: bool) -> void:
+			toggle.text = "Oui" if on else "Non"
+			write.call(on))
+		Audio.tag(toggle, &"ui_click")
+		row.add_child(toggle)
+		add_child(row)
+		toggles.append(toggle)
 
 
 ## Rail sombre, partie remplie dorée (comme les titres des menus).

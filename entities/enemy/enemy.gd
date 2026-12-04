@@ -325,6 +325,9 @@ func alert(at: Vector2) -> void:
 
 
 func _on_damaged(_amount: int, from: Vector2) -> void:
+	# Le coup se sent (vibration) et se voit (gerbe), même s'il achève.
+	Haptics.pulse(&"hit")
+	Burst.spawn(get_parent(), global_position + Vector2(0.0, -10.0), Burst.INFECTED_HIT if _infected() else Burst.RAIDER_HIT, 7, 36.0)
 	if health.is_dead():
 		return
 	_flash(Color(1.0, 0.55, 0.55))

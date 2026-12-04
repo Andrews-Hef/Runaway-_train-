@@ -22,6 +22,9 @@ var _hold: float = 0.0
 ## Agir doit être relâché avant de compter : après un menu ou un changement de scène, l'appui
 ## qui l'a provoqué ne doit pas relancer une interaction (un poste qui se rouvre en boucle).
 var _wait_release: bool = false
+## Appui simple (Options) : un appui a lancé l'action, elle continue seule jusqu'au bout.
+var _auto: bool = false
+var _was_pressed: bool = false
 
 
 func _ready() -> void:
@@ -41,6 +44,7 @@ func _ready() -> void:
 func set_enabled(enabled: bool) -> void:
 	set_physics_process(enabled)
 	_hold = 0.0
+	_auto = false
 	if is_instance_valid(target):
 		target.set_progress(0.0)
 	if enabled:
@@ -71,26 +75,37 @@ func remove_candidate(area: Area2D) -> void:
 
 func _physics_process(delta: float) -> void:
 	_refresh_target()
+	var raw_pressed: bool = Input.is_action_pressed(&"interact")
+	var just_pressed: bool = raw_pressed and not _was_pressed
+	_was_pressed = raw_pressed
 	if target == null:
 		_hold = 0.0
+		_auto = false
 		return
 
 	if not block_reason().is_empty():
 		_hold = 0.0
+		_auto = false
 		target.set_progress(0.0)
 		return
 
 	if _wait_release:
-		if Input.is_action_pressed(&"interact"):
+		if raw_pressed:
 			return
 		_wait_release = false
 
-	if Input.is_action_pressed(&"interact"):
+	if PlaySettings.tap_to_interact:
+		if just_pressed:
+			_auto = true
+		elif _auto and Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down") != Vector2.ZERO:
+			_auto = false # on bouge : l'action s'arrête
+	if raw_pressed or _auto:
 		_hold += delta * float(speed_for.call(target))
 		target.set_progress(_hold / maxf(target.hold_time, 0.01))
 		if _hold >= target.hold_time:
 			var done: Interactable = target
 			_hold = 0.0
+			_auto = false
 			done.set_progress(0.0)
 			done.interact(actor)
 			interaction_completed.emit(done)
@@ -120,6 +135,7 @@ func _refresh_target() -> void:
 		target.set_progress(0.0)
 	target = best
 	_hold = 0.0
+	_auto = false
 	if target:
 		target.set_focused(true)
 	target_changed.emit(target)

@@ -574,6 +574,7 @@ func load_settings() -> void:
 		if loaded:
 			value = float(config.get_value("audio", String(bus).to_lower(), value))
 		set_volume(bus, value, false)
+	PlaySettings.load_settings() # vibrations, appui simple : même fichier
 
 
 func save_settings() -> void:

@@ -127,6 +127,7 @@ func pin(by: Node2D, mash_needed: int) -> void:
 	_attacking = false
 	velocity = Vector2.ZERO
 	interactor.set_enabled(false)
+	Haptics.pulse(&"grabbed")
 	_sprite.speed_scale = 1.0
 	_sprite.play(StringName("harvest_" + direction_name(facing)))
 	pinned_changed.emit(true)
@@ -160,6 +161,7 @@ func release() -> void:
 	interactor.set_enabled(controls_enabled)
 	pinned_changed.emit(false)
 	Audio.play(&"freed")
+	Haptics.pulse(&"freed")
 	freed.emit(by)
 
 
@@ -206,6 +208,7 @@ func strike() -> int:
 ## Coup reçu : flash rouge (le recul est donné par la zone, selon l'ennemi).
 func _on_damaged(_amount: int, _from: Vector2) -> void:
 	Audio.play(&"hurt", 0.08)
+	Haptics.pulse(&"death" if health.is_dead() else &"hurt")
 	_sprite.modulate = Color(1.0, 0.45, 0.45)
 	create_tween().tween_property(_sprite, "modulate", Color.WHITE, 0.25)
 

@@ -77,6 +77,11 @@ func is_attack_pressed(event: InputEvent) -> bool:
 		and click.device != InputEvent.DEVICE_ID_EMULATION and not forced_touch
 
 
+## L'invite d'un objet : « Maintenir E : Fouiller », ou « Appuie sur E : … » en appui simple.
+func interact_hint(prompt: String) -> String:
+	return "%s %s : %s" % ["Appuie sur" if PlaySettings.tap_to_interact else "Maintenir", label_for(&"interact"), prompt]
+
+
 ## Libellé de l'action pour le périphérique courant, ex. label_for(&"interact") -> "E".
 func label_for(action: StringName) -> String:
 	var labels: Array = LABELS.get(action, [])
