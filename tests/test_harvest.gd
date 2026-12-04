@@ -86,3 +86,36 @@ func test_une_caisse_donne_une_ressource_de_son_pool() -> void:
 	var loot: LootData = _harvests[0][0]
 	assert_true(loot in cache.loot_pool, "ressource tirée dans le pool : %s" % loot.id)
 	assert_false(cache.remove_when_depleted, "la caisse reste en place")
+
+
+func test_un_appui_qui_a_ouvert_un_menu_ne_le_rouvre_pas() -> void:
+	# Le menu s'ouvre (interactions coupées), on le ferme alors qu'Agir est encore tenu
+	# (manette qui ferme à l'appui, doigt coincé) : rien ne se relance tant qu'on n'a pas
+	# relâché puis rappuyé.
+	var herb := _spawn(HERB_SCENE, Vector2.ZERO)
+	_interactor._physics_process(0.0)
+	Input.action_press(&"interact")
+	_interactor.set_enabled(false)
+	_interactor.set_enabled(true)
+	_interactor.set_physics_process(false)
+	_hold(herb.hold_time * 3.0)
+	assert_true(_harvests.is_empty(), "Agir tenu depuis avant : ne compte pas")
+	Input.action_release(&"interact")
+	_interactor._physics_process(0.1)
+	_hold(herb.hold_time + 0.1)
+	assert_true(_harvests.size() == 1, "nouvel appui : ça marche")
+
+
+func test_une_scene_qui_demarre_agir_enfonce_attend_qu_on_le_relache() -> void:
+	Input.action_press(&"interact")
+	var actor := Node2D.new()
+	var fresh := Interactor.new()
+	actor.add_child(fresh)
+	tree.root.add_child(actor)
+	fresh.set_physics_process(false)
+	var herb := _spawn(HERB_SCENE, Vector2.ZERO)
+	fresh.add_candidate(herb)
+	for i: int in 20:
+		fresh._physics_process(0.1)
+	assert_true(_harvests.is_empty(), "Agir tenu en arrivant dans la scène : ne compte pas")
+	actor.free()

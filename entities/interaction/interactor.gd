@@ -19,6 +19,9 @@ var block_reason_for: Callable = func(_target: Interactable) -> String: return "
 
 var _candidates: Array[Interactable] = []
 var _hold: float = 0.0
+## Agir doit être relâché avant de compter : après un menu ou un changement de scène, l'appui
+## qui l'a provoqué ne doit pas relancer une interaction (un poste qui se rouvre en boucle).
+var _wait_release: bool = false
 
 
 func _ready() -> void:
@@ -30,6 +33,18 @@ func _ready() -> void:
 		actor = get_parent() as Node2D
 	area_entered.connect(add_candidate)
 	area_exited.connect(remove_candidate)
+	_wait_release = Input.is_action_pressed(&"interact")
+
+
+## Coupe ou rétablit les interactions (menu ouvert, joueur agrippé…). En les rétablissant,
+## un Agir encore enfoncé ne compte pas : il faut le relâcher puis appuyer à nouveau.
+func set_enabled(enabled: bool) -> void:
+	set_physics_process(enabled)
+	_hold = 0.0
+	if is_instance_valid(target):
+		target.set_progress(0.0)
+	if enabled:
+		_wait_release = Input.is_action_pressed(&"interact")
 
 
 ## Pourquoi la cible actuelle est inutilisable (vide si elle l'est).
@@ -64,6 +79,11 @@ func _physics_process(delta: float) -> void:
 		_hold = 0.0
 		target.set_progress(0.0)
 		return
+
+	if _wait_release:
+		if Input.is_action_pressed(&"interact"):
+			return
+		_wait_release = false
 
 	if Input.is_action_pressed(&"interact"):
 		_hold += delta * float(speed_for.call(target))

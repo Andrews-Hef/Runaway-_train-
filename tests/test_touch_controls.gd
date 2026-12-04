@@ -82,3 +82,56 @@ func test_bouton_coup_pendant_que_le_joystick_est_tenu() -> void:
 	assert_true(Input.is_action_pressed(&"attack"), "attack pressée avec un 2e doigt")
 	assert_true(Input.get_action_raw_strength(&"move_right") > 0.9, "move_right toujours tenu")
 	_touch(1, attack.get_global_rect().get_center(), false)
+
+
+# --- Un doigt qui se lève quand le jeu ne regarde plus ------------------------------------
+# Bug vu en jeu : un poste (établi, casier) se rouvrait en boucle, parce qu'Agir restait
+# enfoncé : le doigt s'était levé pendant une pause ou après un changement de scène.
+
+func _interact_button() -> Control:
+	return _controls.get_node("Root/InteractButton") as Control
+
+
+func test_agir_se_relache_meme_jeu_en_pause() -> void:
+	var button := _interact_button()
+	_touch(2, button.get_global_rect().get_center(), true)
+	assert_true(Input.is_action_pressed(&"interact"), "Agir enfoncé")
+	tree.paused = true # le casier ouvre l'inventaire, qui met le jeu en pause
+	_touch(2, button.get_global_rect().get_center(), false)
+	tree.paused = false
+	assert_false(Input.is_action_pressed(&"interact"), "le doigt levé pendant la pause relâche Agir")
+
+
+func test_agir_se_relache_au_changement_de_scene() -> void:
+	_touch(2, _interact_button().get_global_rect().get_center(), true)
+	var mode: int = InputMode.current
+	InputMode.set_device(InputMode.Device.TOUCH)
+	tree.root.remove_child(_controls) # la scène change pendant l'appui (levier, porte du train)
+	assert_false(Input.is_action_pressed(&"interact"), "Agir relâché quand le bouton disparaît")
+	tree.root.add_child(_controls)
+	InputMode.set_device(mode)
+
+
+func test_le_joystick_se_relache_meme_jeu_en_pause() -> void:
+	var start: Vector2 = _zone_center()
+	var offset := Vector2(_joystick.joystick_size, 0.0)
+	_touch(0, start, true)
+	_drag(0, start + offset, offset)
+	assert_true(Input.is_action_pressed(&"move_right"), "on marche")
+	tree.paused = true
+	_touch(0, start + offset, false)
+	tree.paused = false
+	assert_false(Input.is_action_pressed(&"move_right"), "après la pause, on ne marche plus tout seul")
+
+
+func test_le_joystick_se_relache_au_changement_de_scene() -> void:
+	var start: Vector2 = _zone_center()
+	var offset := Vector2(_joystick.joystick_size, 0.0)
+	_touch(0, start, true)
+	_drag(0, start + offset, offset)
+	var mode: int = InputMode.current
+	InputMode.set_device(InputMode.Device.TOUCH)
+	tree.root.remove_child(_controls)
+	assert_false(Input.is_action_pressed(&"move_right"), "plus de marche fantôme dans la scène suivante")
+	tree.root.add_child(_controls)
+	InputMode.set_device(mode)

@@ -47,10 +47,19 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
+## Un bouton qui ne verra plus le doigt se lever doit relâcher son action lui-même :
+## sinon elle reste enfoncée pour tout le jeu (bug : un poste se rouvrait en boucle).
+## Cas : appli en arrière-plan, bouton caché, changement de scène pendant l'appui
+## (levier, porte du train). La pause, elle, est gérée par TouchControls (toujours actif).
 func _notification(what: int) -> void:
-	if (what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_VISIBILITY_CHANGED) and _touch_index != -1:
+	var lost: bool = what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_VISIBILITY_CHANGED, NOTIFICATION_EXIT_TREE]
+	if lost and _touch_index != -1:
 		_touch_index = -1
 		_send(false)
+		if what == NOTIFICATION_EXIT_TREE:
+			# L'évènement envoyé n'arrive qu'à l'image suivante : la scène qui démarre ne
+			# doit pas voir Agir encore enfoncé.
+			Input.action_release(action)
 
 
 func is_held() -> bool:
@@ -63,7 +72,8 @@ func _send(pressed: bool) -> void:
 	event.pressed = pressed
 	event.strength = 1.0 if pressed else 0.0
 	Input.parse_input_event(event)
-	queue_redraw()
+	if is_inside_tree():
+		queue_redraw()
 
 
 func _draw() -> void:

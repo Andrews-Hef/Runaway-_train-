@@ -103,7 +103,7 @@ func hold_pose(pose: StringName, target: Vector2 = Vector2.ZERO) -> void:
 
 func set_controls_enabled(enabled: bool) -> void:
 	controls_enabled = enabled
-	interactor.set_physics_process(enabled)
+	interactor.set_enabled(enabled)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -126,7 +126,7 @@ func pin(by: Node2D, mash_needed: int) -> void:
 	_mash_needed = maxi(mash_needed, 1)
 	_attacking = false
 	velocity = Vector2.ZERO
-	interactor.set_physics_process(false)
+	interactor.set_enabled(false)
 	_sprite.speed_scale = 1.0
 	_sprite.play(StringName("harvest_" + direction_name(facing)))
 	pinned_changed.emit(true)
@@ -157,7 +157,7 @@ func release() -> void:
 	pinned_by = null
 	_mash = 0.0
 	_sprite.offset.x = _base_offset_x
-	interactor.set_physics_process(controls_enabled)
+	interactor.set_enabled(controls_enabled)
 	pinned_changed.emit(false)
 	Audio.play(&"freed")
 	freed.emit(by)
